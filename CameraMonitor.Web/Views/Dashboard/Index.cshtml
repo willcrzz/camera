@@ -1,0 +1,171 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item active">Visão geral do sistema de monitoramento</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-primary text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">@Model.TotalCameras</h5>
+                        <small>Total de Câmeras</small>
+                    </div>
+                    <i class="fas fa-camera fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="@Url.Action("Index", "Cameras")">Ver detalhes</a>
+                <i class="fas fa-angle-right text-white"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-success text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">@Model.CamerasOnline</h5>
+                        <small>Câmeras Online</small>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="@Url.Action("Index", "Monitoring")">Ver detalhes</a>
+                <i class="fas fa-angle-right text-white"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-danger text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">@Model.CamerasOffline</h5>
+                        <small>Câmeras Offline</small>
+                    </div>
+                    <i class="fas fa-exclamation-triangle fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="@Url.Action("Index", "Cameras")">Ver detalhes</a>
+                <i class="fas fa-angle-right text-white"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-warning text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">@Model.ActiveAlerts</h5>
+                        <small>Alertas Ativos</small>
+                    </div>
+                    <i class="fas fa-bell fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer d-flex align-items-center justify-content-between">
+                <a class="small text-white stretched-link" href="@Url.Action("Index", "Events")">Ver detalhes</a>
+                <i class="fas fa-angle-right text-white"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-camera me-1"></i>
+                Câmeras Recentes
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @if (Model.Cameras.Any())
+                    {
+                        @foreach (var camera in Model.Cameras.Take(6))
+                        {
+                            <div class="col-md-4 mb-3">
+                                <div class="card camera-card @(camera.IsOnline ? "border-success" : "border-danger")">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-video fa-3x mb-2 @(camera.IsOnline ? "text-success" : "text-danger")"></i>
+                                        <h6 class="card-title mb-1">@camera.Name</h6>
+                                        <small class="text-muted">@camera.Location</small>
+                                        <div class="mt-2">
+                                            <span class="badge @(camera.IsOnline ? "bg-success" : "bg-danger")">
+                                                @(camera.IsOnline ? "Online" : "Offline")
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-center py-4">
+                            <i class="fas fa-camera-slash fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Nenhuma câmera cadastrada.</p>
+                            <a href="@Url.Action("Create", "Cameras")" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Adicionar Câmera
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-bell me-1"></i>
+                Eventos Recentes
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    @if (Model.RecentEvents.Any())
+                    {
+                        @foreach (var evt in Model.RecentEvents)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        <span class="badge bg-@(evt.EventType == "Movimento" ? "warning" : evt.EventType == "Offline" ? "danger" : "info") me-1">
+                                            @evt.EventType
+                                        </span>
+                                        @evt.Camera?.Name
+                                    </h6>
+                                    <small class="text-muted">@evt.Timestamp.ToLocalTime().ToString("HH:mm")</small>
+                                </div>
+                                <small class="text-muted">@evt.Description</small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="list-group-item text-center text-muted py-4">
+                            <i class="fas fa-check-circle text-success fa-2x mb-2"></i>
+                            <p class="mb-0">Nenhum evento recente</p>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="@Url.Action("Index", "Events")" class="btn btn-sm btn-outline-primary w-100">
+                    Ver Todos os Eventos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

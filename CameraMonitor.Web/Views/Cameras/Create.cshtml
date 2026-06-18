@@ -1,0 +1,155 @@
+@model Camera
+@{
+    ViewData["Title"] = "Nova Câmera";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-plus-circle me-2"></i>Nova Câmera</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">Câmeras</a></li>
+            <li class="breadcrumb-item active">Nova Câmera</li>
+        </ol>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-camera me-1"></i>
+        Informações da Câmera
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Ex: Câmera Portaria" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Location" class="form-label">Localização</label>
+                    <input asp-for="Location" class="form-control" placeholder="Ex: Portaria Principal" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Manufacturer" class="form-label">Fabricante</label>
+                    <input asp-for="Manufacturer" class="form-control" placeholder="Ex: Hikvision" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Model" class="form-label">Modelo</label>
+                    <input asp-for="Model" class="form-control" placeholder="Ex: DS-2CD1021" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">Descrição</label>
+                    <textarea asp-for="Description" class="form-control" rows="2" placeholder="Descrição opcional"></textarea>
+                </div>
+            </div>
+
+            <hr />
+            <h5><i class="fas fa-network-wired me-2"></i>Configuração de Conexão</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label asp-for="Protocol" class="form-label">Protocolo</label>
+                    <select asp-for="Protocol" class="form-select">
+                        <option value="RTSP">RTSP</option>
+                        <option value="RTMP">RTMP</option>
+                        <option value="ONVIF">ONVIF</option>
+                        <option value="MJPEG">MJPEG</option>
+                        <option value="HLS">HLS</option>
+                        <option value="WebRTC">WebRTC</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="IpAddress" class="form-label">Endereço IP</label>
+                    <input asp-for="IpAddress" class="form-control" placeholder="192.168.1.100" />
+                    <span asp-validation-for="IpAddress" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Port" class="form-label">Porta</label>
+                    <input asp-for="Port" class="form-control" type="number" placeholder="554" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Username" class="form-label">Usuário</label>
+                    <input asp-for="Username" class="form-control" placeholder="admin" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label">Senha</label>
+                    <input asp-for="Password" class="form-control" type="password" placeholder="********" />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="StreamUrl" class="form-label">URL do Stream (opcional)</label>
+                    <input asp-for="StreamUrl" class="form-control" placeholder="rtsp://192.168.1.100:554/stream1" />
+                </div>
+            </div>
+
+            <hr />
+            <h5><i class="fas fa-map-marker-alt me-2"></i>Localização Geográfica</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Latitude" class="form-label">Latitude</label>
+                    <input asp-for="Latitude" class="form-control" type="number" step="any" placeholder="-23.5505" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Longitude" class="form-label">Longitude</label>
+                    <input asp-for="Longitude" class="form-control" type="number" step="any" placeholder="-46.6333" />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Voltar
+                </a>
+                <div>
+                    <button type="button" class="btn btn-info me-2" onclick="testConnection()">
+                        <i class="fas fa-plug me-1"></i>Testar Conexão
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>Salvar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function testConnection() {
+            var camera = {
+                IpAddress: $('#IpAddress').val(),
+                Port: $('#Port').val(),
+                Username: $('#Username').val(),
+                Password: $('#Password').val(),
+                Protocol: $('#Protocol').val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("TestConnection", "Cameras")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(camera),
+                success: function(result) {
+                    alert(result.message);
+                },
+                error: function() {
+                    alert('Erro ao testar conexão');
+                }
+            });
+        }
+    </script>
+}

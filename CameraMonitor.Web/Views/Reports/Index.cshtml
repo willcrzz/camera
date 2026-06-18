@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Relatórios";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-chart-bar me-2"></i>Relatórios</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item active">Relatórios do sistema</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-primary h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-bell text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Relatório de Eventos</h5>
+                <p class="card-text text-muted">Visualize eventos por câmera, tipo e período.</p>
+                <a href="@Url.Action("Events")" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-1"></i>Acessar
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-success h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-pie text-success" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Relatório de Uso</h5>
+                <p class="card-text text-muted">Métricas de usuários, câmeras, eventos e gravações.</p>
+                <a href="@Url.Action("Usage")" class="btn btn-success">
+                    <i class="fas fa-arrow-right me-1"></i>Acessar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

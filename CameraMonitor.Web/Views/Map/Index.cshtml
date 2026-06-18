@@ -1,0 +1,85 @@
+@model List<Camera>
+@{
+    ViewData["Title"] = "Mapa";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-map-marked-alt me-2"></i>Mapa de Câmeras</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item active">Visualização geográfica das câmeras</li>
+        </ol>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-0">
+        <div id="map" style="height: 600px; border-radius: 0.375rem;">
+            @if (!Model.Any())
+            {
+                <div class="d-flex align-items-center justify-content-center h-100">
+                    <div class="text-center">
+                        <i class="fas fa-map-marked-alt fa-4x text-muted mb-3"></i>
+                        <p class="text-muted">Nenhuma câmera com localização definida.</p>
+                        <a href="@Url.Action("Create", "Cameras")" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Adicionar Câmera com Localização
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        $(document).ready(function() {
+            @if (Model.Any())
+            {
+                <text>
+                var map = L.map('map').setView([-23.5505, -46.6333], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                var cameras = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Select(c => new {
+                    id = c.Id,
+                    name = c.Name,
+                    lat = c.Latitude,
+                    lng = c.Longitude,
+                    status = c.IsOnline ? "Online" : "Offline",
+                    isOnline = c.IsOnline
+                })));
+
+                var bounds = [];
+                cameras.forEach(function(cam) {
+                    if (cam.lat && cam.lng) {
+                        var icon = L.divIcon({
+                            html: `<div style="background: ${cam.isOnline ? '#28a745' : '#dc3545'}; color: white; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-video"></i></div>`,
+                            iconSize: [36, 36],
+                            iconAnchor: [18, 18],
+                            className: 'custom-marker'
+                        });
+                        var marker = L.marker([cam.lat, cam.lng], { icon: icon }).addTo(map);
+                        marker.bindPopup(`
+                            <div class="text-center">
+                                <strong>${cam.name}</strong><br>
+                                <span class="badge bg-${cam.isOnline ? 'success' : 'danger'}">${cam.status}</span><br>
+                                <a href="/Monitoring/Index?layout=1" class="btn btn-sm btn-primary mt-2">
+                                    <i class="fas fa-play"></i> Ver Transmissão
+                                </a>
+                            </div>
+                        `);
+                        bounds.push([cam.lat, cam.lng]);
+                    }
+                });
+                if (bounds.length > 0) {
+                    map.fitBounds(bounds);
+                }
+                </text>
+            }
+        });
+    </script>
+}

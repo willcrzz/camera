@@ -1,0 +1,135 @@
+@model List<SystemConfig>
+@{
+    ViewData["Title"] = "Configurações";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-cog me-2"></i>Configurações</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item active">Configurações gerais do sistema</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-globe me-1"></i>
+                Sistema
+            </div>
+            <div class="card-body">
+                <form asp-action="Save" method="post" class="mb-4">
+                    <input type="hidden" name="key" value="Idioma" />
+                    <div class="mb-3">
+                        <label class="form-label">Idioma</label>
+                        <select name="value" class="form-select">
+                            <option value="pt-BR" selected="@(Model.FirstOrDefault(c => c.Key == "Idioma")?.Value == "pt-BR")">Português (Brasil)</option>
+                            <option value="en-US" selected="@(Model.FirstOrDefault(c => c.Key == "Idioma")?.Value == "en-US")">English (US)</option>
+                            <option value="es" selected="@(Model.FirstOrDefault(c => c.Key == "Idioma")?.Value == "es")">Español</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+
+                <form asp-action="Save" method="post" class="mb-4">
+                    <input type="hidden" name="key" value="FusoHorario" />
+                    <div class="mb-3">
+                        <label class="form-label">Fuso Horário</label>
+                        <select name="value" class="form-select">
+                            <option value="America/Sao_Paulo" selected="@(Model.FirstOrDefault(c => c.Key == "FusoHorario")?.Value == "America/Sao_Paulo")">Brasília (GMT-3)</option>
+                            <option value="America/Manaus" selected="@(Model.FirstOrDefault(c => c.Key == "FusoHorario")?.Value == "America/Manaus")">Manaus (GMT-4)</option>
+                            <option value="America/Noronha" selected="@(Model.FirstOrDefault(c => c.Key == "FusoHorario")?.Value == "America/Noronha")">Fernando de Noronha (GMT-2)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+
+                <form asp-action="Save" method="post">
+                    <input type="hidden" name="key" value="Tema" />
+                    <div class="mb-3">
+                        <label class="form-label">Tema</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="value" value="Claro"
+                                       checked="@(Model.FirstOrDefault(c => c.Key == "Tema")?.Value != "Escuro")" id="temaClaro" />
+                                <label class="form-check-label" for="temaClaro">
+                                    <i class="fas fa-sun text-warning me-1"></i>Claro
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="value" value="Escuro"
+                                       checked="@(Model.FirstOrDefault(c => c.Key == "Tema")?.Value == "Escuro")" id="temaEscuro" />
+                                <label class="form-check-label" for="temaEscuro">
+                                    <i class="fas fa-moon text-primary me-1"></i>Escuro
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-shield-alt me-1"></i>
+                Segurança
+            </div>
+            <div class="card-body">
+                <form asp-action="Save" method="post" class="mb-4">
+                    <input type="hidden" name="key" value="SessaoExpiracao" />
+                    <div class="mb-3">
+                        <label class="form-label">Expiração de Sessão (minutos)</label>
+                        <input type="number" name="value" class="form-control"
+                               value="@(Model.FirstOrDefault(c => c.Key == "SessaoExpiracao")?.Value ?? "60")" />
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+
+                <form asp-action="Save" method="post">
+                    <input type="hidden" name="key" value="RetencaoDias" />
+                    <div class="mb-3">
+                        <label class="form-label">Dias de Retenção de Gravações</label>
+                        <input type="number" name="value" class="form-control"
+                               value="@(Model.FirstOrDefault(c => c.Key == "RetencaoDias")?.Value ?? "30")" />
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-bell me-1"></i>
+                Notificações
+            </div>
+            <div class="card-body">
+                <form asp-action="Save" method="post" class="mb-4">
+                    <input type="hidden" name="key" value="EmailNotificacao" />
+                    <div class="mb-3">
+                        <label class="form-label">E-mail para Notificações</label>
+                        <input type="email" name="value" class="form-control"
+                               value="@(Model.FirstOrDefault(c => c.Key == "EmailNotificacao")?.Value ?? "")"
+                               placeholder="admin@exemplo.com" />
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+
+                <form asp-action="Save" method="post">
+                    <input type="hidden" name="key" value="WhatsAppNotificacao" />
+                    <div class="mb-3">
+                        <label class="form-label">WhatsApp para Notificações</label>
+                        <input type="text" name="value" class="form-control"
+                               value="@(Model.FirstOrDefault(c => c.Key == "WhatsAppNotificacao")?.Value ?? "")"
+                               placeholder="+5511999999999" />
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

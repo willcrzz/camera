@@ -1,0 +1,100 @@
+@model List<Camera>
+@{
+    ViewData["Title"] = "Câmeras";
+}
+
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mt-4"><i class="fas fa-camera me-2"></i>Câmeras</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Gerenciamento de câmeras IP</li>
+            </ol>
+        </div>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Nova Câmera
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-table me-1"></i>
+        Lista de Câmeras
+    </div>
+    <div class="card-body">
+        <table id="camerasTable" class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Nome</th>
+                    <th>Localização</th>
+                    <th>Protocolo</th>
+                    <th>IP:Porta</th>
+                    <th>Fabricante</th>
+                    <th>Modelo</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var camera in Model)
+                {
+                    <tr>
+                        <td>
+                            <span class="badge bg-@(camera.IsOnline ? "success" : "danger")">
+                                <i class="fas fa-@(camera.IsOnline ? "check-circle" : "exclamation-circle") me-1"></i>
+                                @(camera.IsOnline ? "Online" : "Offline")
+                            </span>
+                        </td>
+                        <td><strong>@camera.Name</strong></td>
+                        <td>@camera.Location</td>
+                        <td><span class="badge bg-info">@camera.Protocol</span></td>
+                        <td><code>@camera.IpAddress:@camera.Port</code></td>
+                        <td>@camera.Manufacturer</td>
+                        <td>@camera.Model</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="@Url.Action("Edit", new { id = camera.Id })" class="btn btn-warning" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-info" title="Testar Conexão" onclick="testConnection(@camera.Id)">
+                                    <i class="fas fa-plug"></i>
+                                </button>
+                                <form asp-action="Delete" asp-route-id="@camera.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Excluir câmera @camera.Name?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            new simpleDatatables.DataTable('#camerasTable');
+        });
+
+        function testConnection(id) {
+            $.ajax({
+                url: '@Url.Action("TestConnection", "Cameras")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ id: id }),
+                success: function(result) {
+                    alert(result.message);
+                },
+                error: function() {
+                    alert('Erro ao testar conexão');
+                }
+            });
+        }
+    </script>
+}

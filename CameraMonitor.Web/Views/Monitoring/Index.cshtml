@@ -1,0 +1,105 @@
+@model List<Camera>
+@{
+    ViewData["Title"] = "Monitoramento";
+    var layout = ViewBag.Layout as int? ?? 4;
+    var cols = layout switch { 1 => 12, 4 => 6, 9 => 4, 16 => 3, _ => 6 };
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-eye me-2"></i>Monitoramento ao Vivo</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item active">Visualização em tempo real das câmeras</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="btn-group" role="group">
+            <a href="@Url.Action("Index", new { layout = 1 })" class="btn btn-outline-primary @(layout == 1 ? "active" : "")">1</a>
+            <a href="@Url.Action("Index", new { layout = 4 })" class="btn btn-outline-primary @(layout == 4 ? "active" : "")">4</a>
+            <a href="@Url.Action("Index", new { layout = 9 })" class="btn btn-outline-primary @(layout == 9 ? "active" : "")">9</a>
+            <a href="@Url.Action("Index", new { layout = 16 })" class="btn btn-outline-primary @(layout == 16 ? "active" : "")">16</a>
+        </div>
+        <span class="ms-3 text-muted">
+            <i class="fas fa-info-circle me-1"></i>Exibindo @layout câmera(s)
+        </span>
+    </div>
+</div>
+
+<div class="row">
+    @if (Model.Any())
+    {
+        @foreach (var camera in Model)
+        {
+            <div class="col-md-@cols mb-4">
+                <div class="card camera-stream-card @(camera.IsOnline ? "border-success" : "border-danger")" data-camera-id="@camera.Id">
+                    <div class="card-header d-flex justify-content-between align-items-center py-2">
+                        <div>
+                            <i class="fas fa-video me-1 @(camera.IsOnline ? "text-success" : "text-danger")"></i>
+                            <strong>@camera.Name</strong>
+                            <small class="text-muted ms-2">@camera.Location</small>
+                        </div>
+                        <span class="badge @(camera.IsOnline ? "bg-success" : "bg-danger")">
+                            @(camera.IsOnline ? "Online" : "Offline")
+                        </span>
+                    </div>
+                    <div class="card-body p-0 position-relative">
+                        <div class="stream-placeholder d-flex align-items-center justify-content-center"
+                             style="height: @(layout == 1 ? "500px" : "250px"); background: #000;">
+                            @if (camera.IsOnline)
+                            {
+                                <div class="text-center text-white">
+                                    <i class="fas fa-video fa-4x mb-3 opacity-50"></i>
+                                    <p class="mb-0">@camera.Name - @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                    <small class="text-muted">@camera.Protocol - @camera.IpAddress:@camera.Port</small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center text-white">
+                                    <i class="fas fa-exclamation-triangle fa-4x mb-3 text-danger"></i>
+                                    <p class="mb-0 text-danger font-weight-bold">Câmera Offline</p>
+                                    <small class="text-muted">Última vez: @camera.LastSeenAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Nunca"</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer py-2">
+                        <div class="btn-group btn-group-sm w-100">
+                            <button class="btn btn-outline-success" title="Tela Cheia">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button class="btn btn-outline-info" title="Capturar">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" title="Gravar">
+                                <i class="fas fa-circle"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" title="Qualidade">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-camera-slash fa-5x text-muted mb-4"></i>
+            <h4 class="text-muted">Nenhuma câmera cadastrada</h4>
+            <p class="text-muted">Adicione câmeras para começar o monitoramento.</p>
+            <a href="@Url.Action("Create", "Cameras")" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Adicionar Câmera
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="~/js/monitoring.js"></script>
+}

@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Relatório de Uso";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mt-4"><i class="fas fa-chart-pie me-2"></i>Relatório de Uso</h1>
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Reports")">Relatórios</a></li>
+            <li class="breadcrumb-item active">Uso do Sistema</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-primary text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="mb-0">@ViewBag.TotalUsers</h5>
+                        <small>Usuários Ativos</small>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-success text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="mb-0">@ViewBag.TotalCameras</h5>
+                        <small>Câmeras</small>
+                    </div>
+                    <i class="fas fa-camera fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-warning text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="mb-0">@ViewBag.TotalEvents</h5>
+                        <small>Eventos</small>
+                    </div>
+                    <i class="fas fa-bell fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card bg-info text-white mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="mb-0">@ViewBag.TotalRecordings</h5>
+                        <small>Gravações</small>
+                    </div>
+                    <i class="fas fa-video fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-chart-simple me-1"></i>
+        Resumo do Sistema
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Métrica</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Total de Usuários</td>
+                        <td><strong>@ViewBag.TotalUsers</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Total de Câmeras</td>
+                        <td><strong>@ViewBag.TotalCameras</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Total de Eventos</td>
+                        <td><strong>@ViewBag.TotalEvents</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Total de Capturas</td>
+                        <td><strong>@ViewBag.TotalCaptures</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Total de Gravações</td>
+                        <td><strong>@ViewBag.TotalRecordings</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
