@@ -13,17 +13,28 @@ namespace CameraMonitor.Web.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IAuditService _auditService;
+        private readonly ILogger<UsersController> _logger;
 
-        public UsersController(UserManager<ApplicationUser> userManager, IAuditService auditService)
+        public UsersController(UserManager<ApplicationUser> userManager, IAuditService auditService, ILogger<UsersController> logger)
         {
             _userManager = userManager;
             _auditService = auditService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
         {
-            var users = await _userManager.Users.OrderByDescending(u => u.CreatedAt).ToListAsync();
-            return View(users);
+            try
+            {
+                var users = await _userManager.Users.OrderByDescending(u => u.CreatedAt).ToListAsync();
+                return View(users);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao listar usuários");
+                TempData["Error"] = "Erro ao carregar usuários.";
+                return View(new List<ApplicationUser>());
+            }
         }
 
         public IActionResult Create() => View();
@@ -33,79 +44,116 @@ namespace CameraMonitor.Web.Controllers
         public async Task<IActionResult> Create(RegisterViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
-
-            var user = new ApplicationUser
+            try
             {
-                UserName = model.Email,
-                Email = model.Email,
-                FullName = model.FullName,
-                Profile = model.Profile,
-                IsActive = true,
-                CreatedAt = DateTime.UtcNow
-            };
+                var user = new ApplicationUser
+                {
+                    UserName = model.Email,
+                    Email = model.Email,
+                    FullName = model.FullName,
+                    Profile = model.Profile,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                };
 
-            var result = await _userManager.CreateAsync(user, model.Password);
-            if (result.Succeeded)
-            {
-                await _userManager.AddToRoleAsync(user, model.Profile);
-                var currentUser = await _userManager.GetUserAsync(User);
-                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                await _auditService.LogAsync(currentUser?.Id ?? "", currentUser?.FullName ?? "", "Criar Usuário", $"Usuário '{user.FullName}' criado", ip);
-                return RedirectToAction(nameof(Index));
+                var result = await _userManager.CreateAsync(user, model.Password);
+                if (result.Succeeded)
+                {
+                    await _userManager.AddToRoleAsync(user, model.Profile);
+                    var currentUser = await _userManager.GetUserAsync(User);
+                    var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    await _auditService.LogAsync(currentUser?.Id ?? "", currentUser?.FullName ?? "", "Criar Usuário", $"Usuário '{user.FullName}' criado", ip);
+                    TempData["Success"] = "Usuário criado com sucesso.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(string.Empty, error.Description);
+
+                return View(model);
             }
-
-            foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
-
-            return View(model);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao criar usuário");
+                ModelState.AddModelError(string.Empty, "Erro ao criar usuário.");
+                return View(model);
+            }
         }
 
         public async Task<IActionResult> Edit(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
-            if (user == null) return NotFound();
-            return View(user);
+            try
+            {
+                var user = await _userManager.FindByIdAsync(id);
+                if (user == null) return NotFound();
+                return View(user);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao buscar usuário {Id}", id);
+                TempData["Error"] = "Erro ao carregar usuário.";
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ApplicationUser model)
         {
-            var user = await _userManager.FindByIdAsync(model.Id);
-            if (user == null) return NotFound();
-
-            user.FullName = model.FullName;
-            user.Email = model.Email;
-            user.UserName = model.Email;
-            user.Profile = model.Profile;
-            user.IsActive = model.IsActive;
-
-            var result = await _userManager.UpdateAsync(user);
-            if (result.Succeeded)
+            try
             {
-                var currentUser = await _userManager.GetUserAsync(User);
-                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                await _auditService.LogAsync(currentUser?.Id ?? "", currentUser?.FullName ?? "", "Editar Usuário", $"Usuário '{user.FullName}' editado", ip);
-                return RedirectToAction(nameof(Index));
+                var user = await _userManager.FindByIdAsync(model.Id);
+                if (user == null) return NotFound();
+
+                user.FullName = model.FullName;
+                user.Email = model.Email;
+                user.UserName = model.Email;
+                user.Profile = model.Profile;
+                user.IsActive = model.IsActive;
+
+                var result = await _userManager.UpdateAsync(user);
+                if (result.Succeeded)
+                {
+                    var currentUser = await _userManager.GetUserAsync(User);
+                    var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    await _auditService.LogAsync(currentUser?.Id ?? "", currentUser?.FullName ?? "", "Editar Usuário", $"Usuário '{user.FullName}' editado", ip);
+                    TempData["Success"] = "Usuário atualizado com sucesso.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(string.Empty, error.Description);
+
+                return View(model);
             }
-
-            foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
-
-            return View(model);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao editar usuário {Id}", model.Id);
+                ModelState.AddModelError(string.Empty, "Erro ao salvar alterações.");
+                return View(model);
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
-            if (user != null)
+            try
             {
-                await _userManager.DeleteAsync(user);
-                var currentUser = await _userManager.GetUserAsync(User);
-                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                await _auditService.LogAsync(currentUser?.Id ?? "", currentUser?.FullName ?? "", "Excluir Usuário", $"Usuário '{user.FullName}' excluído", ip);
+                var user = await _userManager.FindByIdAsync(id);
+                if (user != null)
+                {
+                    await _userManager.DeleteAsync(user);
+                    var currentUser = await _userManager.GetUserAsync(User);
+                    var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    await _auditService.LogAsync(currentUser?.Id ?? "", currentUser?.FullName ?? "", "Excluir Usuário", $"Usuário '{user.FullName}' excluído", ip);
+                    TempData["Success"] = "Usuário excluído com sucesso.";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao excluir usuário {Id}", id);
+                TempData["Error"] = "Erro ao excluir usuário.";
             }
             return RedirectToAction(nameof(Index));
         }
@@ -114,22 +162,31 @@ namespace CameraMonitor.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleBlock(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
-            if (user != null)
+            try
             {
-                user.IsActive = !user.IsActive;
-                if (!user.IsActive)
+                var user = await _userManager.FindByIdAsync(id);
+                if (user != null)
                 {
-                    await _userManager.SetLockoutEnabledAsync(user, true);
-                    await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
-                }
-                else
-                {
-                    await _userManager.SetLockoutEnabledAsync(user, false);
-                    await _userManager.SetLockoutEndDateAsync(user, null);
-                }
+                    user.IsActive = !user.IsActive;
+                    if (!user.IsActive)
+                    {
+                        await _userManager.SetLockoutEnabledAsync(user, true);
+                        await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+                    }
+                    else
+                    {
+                        await _userManager.SetLockoutEnabledAsync(user, false);
+                        await _userManager.SetLockoutEndDateAsync(user, null);
+                    }
 
-                await _userManager.UpdateAsync(user);
+                    await _userManager.UpdateAsync(user);
+                    TempData["Success"] = $"Usuário {(user.IsActive ? "ativado" : "bloqueado")} com sucesso.";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao alternar bloqueio do usuário {Id}", id);
+                TempData["Error"] = "Erro ao alterar status do usuário.";
             }
             return RedirectToAction(nameof(Index));
         }

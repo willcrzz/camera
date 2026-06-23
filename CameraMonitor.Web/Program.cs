@@ -42,7 +42,10 @@ builder.Services.AddScoped<IRecordingsService, RecordingsService>();
 builder.Services.AddSingleton<ICryptoService, CryptoService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddSingleton<IStorageService>(sp =>
-    new StorageService(Path.Combine(builder.Environment.ContentRootPath, "Storage")));
+{
+    var logger = sp.GetRequiredService<ILogger<StorageService>>();
+    return new StorageService(Path.Combine(builder.Environment.ContentRootPath, "Storage"), logger);
+});
 
 builder.Services.AddSignalR();
 

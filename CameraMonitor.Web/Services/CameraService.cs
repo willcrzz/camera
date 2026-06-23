@@ -8,58 +8,110 @@ namespace CameraMonitor.Web.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly ICryptoService _cryptoService;
+        private readonly ILogger<CameraService> _logger;
 
-        public CameraService(ApplicationDbContext context, ICryptoService cryptoService)
+        public CameraService(ApplicationDbContext context, ICryptoService cryptoService, ILogger<CameraService> logger)
         {
             _context = context;
             _cryptoService = cryptoService;
+            _logger = logger;
         }
 
         public async Task<List<Camera>> GetAllCamerasAsync()
         {
-            var cameras = await _context.Cameras.OrderByDescending(c => c.CreatedAt).ToListAsync();
-            foreach (var camera in cameras)
-                DecryptCameraPassword(camera);
-            return cameras;
+            try
+            {
+                var cameras = await _context.Cameras.OrderByDescending(c => c.CreatedAt).ToListAsync();
+                foreach (var camera in cameras)
+                    DecryptCameraPassword(camera);
+                return cameras;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao listar câmeras");
+                return new List<Camera>();
+            }
         }
 
         public async Task<List<Camera>> GetCamerasByUserAsync(string userId)
         {
-            var cameras = await _context.Cameras
-                .Where(c => c.UserId == userId)
-                .OrderByDescending(c => c.CreatedAt)
-                .ToListAsync();
-            foreach (var camera in cameras)
-                DecryptCameraPassword(camera);
-            return cameras;
+            try
+            {
+                var cameras = await _context.Cameras
+                    .Where(c => c.UserId == userId)
+                    .OrderByDescending(c => c.CreatedAt)
+                    .ToListAsync();
+                foreach (var camera in cameras)
+                    DecryptCameraPassword(camera);
+                return cameras;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao listar câmeras do usuário {UserId}", userId);
+                return new List<Camera>();
+            }
         }
 
         public async Task<Camera?> GetCameraByIdAsync(int id)
         {
-            var camera = await _context.Cameras.FindAsync(id);
-            if (camera != null)
-                DecryptCameraPassword(camera);
-            return camera;
+            try
+            {
+                var camera = await _context.Cameras.FindAsync(id);
+                if (camera != null)
+                    DecryptCameraPassword(camera);
+                return camera;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao buscar câmera {Id}", id);
+                return null;
+            }
         }
 
         public async Task<Camera> CreateCameraAsync(Camera camera)
         {
-            camera.CreatedAt = DateTime.UtcNow;
-            camera.Status = "Offline";
-            if (!string.IsNullOrEmpty(camera.Password))
-                camera.Password = _cryptoService.Encrypt(camera.Password);
-            _context.Cameras.Add(camera);
-            await _context.SaveChangesAsync();
-            return camera;
+            try
+            {
+                camera.CreatedAt = DateTime.UtcNow;
+                camera.Status = "Offline";
+                if (!string.IsNullOrEmpty(camera.Password))
+                    camera.Password = _cryptoService.Encrypt(camera.Password);
+                _context.Cameras.Add(camera);
+                await _context.SaveChangesAsync();
+                return camera;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao criar câmera {Name}", camera.Name);
+                throw;
+            }
         }
 
         public async Task<Camera> UpdateCameraAsync(Camera camera)
         {
-            if (!string.IsNullOrEmpty(camera.Password))
-                camera.Password = _cryptoService.Encrypt(camera.Password);
-            _context.Cameras.Update(camera);
-            await _context.SaveChangesAsync();
-            return camera;
+            try
+            {
+                if (!string.IsNullOrEmpty(camera.Password))
+                {
+                    var existing = await _context.Cameras.AsNoTrackingWithIdentityResolution().FirstOrDefaultAsync(c => c.Id == camera.Id);
+                    if (existing != null && camera.Password == _cryptoService.Decrypt(existing.Password))
+                    {
+                        camera.Password = existing.Password;
+                    }
+                    else
+                    {
+                        camera.Password = _cryptoService.Encrypt(camera.Password);
+                    }
+                }
+                _context.Cameras.Update(camera);
+                await _context.SaveChangesAsync();
+                return camera;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao atualizar câmera {Id}", camera.Id);
+                throw;
+            }
         }
 
         private void DecryptCameraPassword(Camera camera)
@@ -70,11 +122,19 @@ namespace CameraMonitor.Web.Services
 
         public async Task DeleteCameraAsync(int id)
         {
-            var camera = await _context.Cameras.FindAsync(id);
-            if (camera != null)
+            try
             {
-                _context.Cameras.Remove(camera);
-                await _context.SaveChangesAsync();
+                var camera = await _context.Cameras.FindAsync(id);
+                if (camera != null)
+                {
+                    _context.Cameras.Remove(camera);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao excluir câmera {Id}", id);
+                throw;
             }
         }
 

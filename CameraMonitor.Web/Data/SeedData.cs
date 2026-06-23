@@ -19,7 +19,7 @@ namespace CameraMonitor.Web.Data
                 }
             }
 
-            var adminEmail = "admin@cameramonitor.com";
+            var adminEmail = "willian.cruz778@gmail.com";
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
             {
@@ -27,12 +27,12 @@ namespace CameraMonitor.Web.Data
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    FullName = "Administrador",
+                    FullName = "Willian Cruz",
                     Profile = "Administrador",
                     EmailConfirmed = true,
                     IsActive = true
                 };
-                await userManager.CreateAsync(adminUser, "Admin@123");
+                await userManager.CreateAsync(adminUser, "152530Lu**");
                 await userManager.AddToRoleAsync(adminUser, "Administrador");
             }
         }

@@ -9,42 +9,71 @@ namespace CameraMonitor.Web.Controllers
     {
         private readonly IRecordingsService _recordingsService;
         private readonly IStorageService _storageService;
+        private readonly ILogger<RecordingsController> _logger;
 
-        public RecordingsController(IRecordingsService recordingsService, IStorageService storageService)
+        public RecordingsController(IRecordingsService recordingsService, IStorageService storageService, ILogger<RecordingsController> logger)
         {
             _recordingsService = recordingsService;
             _storageService = storageService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
         {
-            var recordings = await _recordingsService.GetAllRecordingsAsync();
+            try
+            {
+                var recordings = await _recordingsService.GetAllRecordingsAsync();
 
-            ViewBag.UsedSpace = _storageService.GetUsedSpace();
-            ViewBag.AvailableSpace = _storageService.GetAvailableSpace();
-            ViewBag.RetentionDays = _storageService.GetRetentionDays();
+                ViewBag.UsedSpace = _storageService.GetUsedSpace();
+                ViewBag.AvailableSpace = _storageService.GetAvailableSpace();
+                ViewBag.RetentionDays = _storageService.GetRetentionDays();
 
-            return View(recordings);
+                return View(recordings);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao listar gravações");
+                TempData["Error"] = "Erro ao carregar gravações.";
+                return View(new List<CameraMonitor.Web.Models.Recording>());
+            }
         }
 
         public async Task<IActionResult> Download(int id)
         {
-            var recording = await _recordingsService.GetRecordingByIdAsync(id);
-            if (recording == null) return NotFound();
+            try
+            {
+                var recording = await _recordingsService.GetRecordingByIdAsync(id);
+                if (recording == null) return NotFound();
 
-            if (!System.IO.File.Exists(recording.FilePath))
-                return NotFound("Arquivo não encontrado");
+                if (!System.IO.File.Exists(recording.FilePath))
+                    return NotFound("Arquivo não encontrado");
 
-            var bytes = await System.IO.File.ReadAllBytesAsync(recording.FilePath);
-            var fileName = Path.GetFileName(recording.FilePath);
-            return File(bytes, "application/octet-stream", fileName);
+                var stream = new FileStream(recording.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.Asynchronous);
+                var fileName = Path.GetFileName(recording.FilePath);
+                return File(stream, "application/octet-stream", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao baixar gravação {Id}", id);
+                TempData["Error"] = "Erro ao baixar arquivo.";
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            await _recordingsService.DeleteRecordingAsync(id);
+            try
+            {
+                await _recordingsService.DeleteRecordingAsync(id);
+                TempData["Success"] = "Gravação excluída com sucesso.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao excluir gravação {Id}", id);
+                TempData["Error"] = "Erro ao excluir gravação.";
+            }
             return RedirectToAction(nameof(Index));
         }
     }
